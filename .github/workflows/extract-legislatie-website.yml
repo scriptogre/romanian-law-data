@@ -255,7 +255,6 @@ jobs:
           echo "unchanged=false" >> "$GITHUB_OUTPUT"
 
       - name: Compute release stats
-        if: steps.digest_check.outputs.unchanged != 'true'
         id: stats
         run: |
           uv run python -c "
@@ -271,6 +270,14 @@ jobs:
           for k, v in zip(['documents', 'articles', 'paragraphs', 'latest'], row):
               print(f'{k}={v}')
           " >> "$GITHUB_OUTPUT"
+
+      - name: Fail if the newest act is over 14 days old
+        if: ${{ !inputs.release_tag }}
+        run: |
+          LATEST="${{ steps.stats.outputs.latest }}"
+          if [[ "$LATEST" < "$(date -u -d '14 days ago' +%F)" ]]; then
+            echo "::error::newest published_at is $LATEST; the sweep is not reaching new ids"; exit 1
+          fi
 
       - name: Publish release
         if: steps.digest_check.outputs.unchanged != 'true'

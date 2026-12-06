@@ -475,6 +475,7 @@ def merge() -> None:
         str(p) for p in sorted(RAW_DIR.glob("*.parquet"))
     ]
     n_docs = 0
+    newest = None
     if doc_sources:
         import duckdb
 
@@ -488,6 +489,10 @@ def merge() -> None:
         )
         tmp.replace(CACHE_DOCUMENTS)
         n_docs = pl.scan_parquet(CACHE_DOCUMENTS).select(pl.len()).collect().item()
+        newest = duckdb.sql(
+            "SELECT max(CAST(regexp_extract(LinkHtml, '([0-9]+)$', 1) AS BIGINT))"
+            f" FROM read_parquet('{CACHE_DOCUMENTS}')"
+        ).fetchone()[0]
 
     versions_df = _fold(
         CACHE_VERSIONS,
@@ -498,7 +503,10 @@ def merge() -> None:
     versions_df.write_parquet(CACHE_VERSIONS, compression="zstd")
 
     swept_df = _fold(CACHE_SWEPT, sorted(SWEPT_DIR.glob("*.parquet")), {"id": pl.Int64}, ["id"])
-    swept_df.write_parquet(CACHE_SWEPT, compression="zstd")
+    # Ids past the newest act are dead only until the portal publishes into them: re-sweep them next run.
+    (swept_df.filter(pl.col("id") <= newest) if newest else swept_df).write_parquet(
+        CACHE_SWEPT, compression="zstd"
+    )
 
     max_id_env = os.environ.get("ETL_DOCUMENTS_MAX_ID")
     max_id = int(max_id_env) if max_id_env else discover_max_id(_session())
