@@ -1,5 +1,10 @@
 # Romanian Law Data
 
+> [!WARNING]
+> This dataset is parsed automatically from [legislatie.just.ro](https://legislatie.just.ro/). It may contain extraction errors, gaps, or delays.
+>
+> It is provided "AS IS", with no warranty of accuracy or completeness, and it is not legal advice. Check any critical legal text against the official [Monitorul Oficial](https://monitoruloficial.ro/) or [Portalul Legislativ](https://legislatie.just.ro/).
+
 Romanian legal corpus (documents, articles, paragraphs, relationships) as zstd parquets for [DuckDB](https://duckdb.org/). 
 
 From [legislatie.just.ro](https://legislatie.just.ro/) (Ministry of Justice), scraped via the public HTML.
@@ -37,3 +42,14 @@ conn.execute("""
       AND article_number = 188
 """).fetchall()
 ```
+
+## License
+
+| Part | License |
+|---|---|
+| Code: `etl/`, `tests/`, `create_views.sql`, `justfile`, workflows | [MIT](LICENSE) |
+| Data: database schema, extracted relationships, `data/lookups/`, and the Parquet and DuckDB files in Releases | [CC BY 4.0](LICENSE-DATA) |
+
+The texts of the acts are official texts from the Romanian Ministry of Justice ([legislatie.just.ro](https://legislatie.just.ro/)). Legea 8/1996, art. 9, excludes them from copyright. CC BY 4.0 covers only the structure and data added here.
+
+Credit the data as `romanian-law-data by Christian Tanul (CC BY 4.0)`, with a link to this repository. GitHub's "Cite this repository" button gives the full citation from [`CITATION.cff`](CITATION.cff).
