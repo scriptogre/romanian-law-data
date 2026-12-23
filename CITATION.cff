@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "Romanian Law Data"
+abstract: "Romanian legal corpus (documents, articles, paragraphs, relationships) parsed from legislatie.just.ro, as Parquet files for DuckDB."
+authors:
+  - family-names: Tanul
+    given-names: Christian
+license: CC-BY-4.0
+repository-code: "https://github.com/scriptogre/romanian-law-data"
+url: "https://github.com/scriptogre/romanian-law-data/releases"
+keywords:
+  - Romanian law
+  - legislation
+  - legislatie.just.ro
+  - parquet
+  - duckdb
